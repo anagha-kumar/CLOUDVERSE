@@ -1,0 +1,49 @@
+service: cloudverse-app
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-south-1
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:Scan
+          Resource: "*"
+
+functions:
+  hello:
+    handler: handler.hello
+    events:
+      - http:
+          path: hello
+          method: get
+          cors: true
+
+  submit:
+    handler: handler.submit
+    events:
+      - http:
+          path: submit
+          method: post
+          cors: true
+
+  getAll:
+    handler: handler.getAll
+    events:
+      - http:
+          path: getAll
+          method: get
+          cors: true
+
+  failTest:
+    handler: handler.failTest
+    events:
+      - http:
+          path: fail
+          method: get
+          cors: true

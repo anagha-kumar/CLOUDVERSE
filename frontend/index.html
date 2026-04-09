@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CloudVerse App</title>
+</head>
+<body>
+
+<h2>CloudVerse Demo</h2>
+
+<button onclick="submitData()">Submit Data</button>
+<button onclick="getData()">Get Data</button>
+
+<pre id="output"></pre>
+
+<script>
+const API = "https://6y0g9601vk.execute-api.ap-south-1.amazonaws.com/dev";
+
+async function submitData() {
+  const res = await fetch(API + "/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "demo", value: Math.random() })
+  });
+
+  const data = await res.json();
+  document.getElementById("output").innerText = JSON.stringify(data, null, 2);
+}
+
+async function getData() {
+  const res = await fetch(API + "/getAll");
+  const data = await res.json();
+  document.getElementById("output").innerText = JSON.stringify(data, null, 2);
+}
+</script>
+
+</body>
+</html>
