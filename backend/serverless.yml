@@ -13,37 +13,51 @@ provider:
             - dynamodb:PutItem
             - dynamodb:GetItem
             - dynamodb:Scan
+            - dynamodb:UpdateItem
+            - sns:Publish
           Resource: "*"
 
 functions:
-  hello:
-    handler: handler.hello
+  addDonor:
+    handler: handler.addDonor
     events:
       - http:
-          path: hello
-          method: get
-          cors: true
-
-  submit:
-    handler: handler.submit
-    events:
-      - http:
-          path: submit
+          path: donor
           method: post
-          cors: true
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
 
-  getAll:
-    handler: handler.getAll
+  addRecipient:
+    handler: handler.addRecipient
     events:
       - http:
-          path: getAll
-          method: get
-          cors: true
+          path: recipient
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
 
-  failTest:
-    handler: handler.failTest
+  getRecipients:
+    handler: handler.getRecipients
     events:
       - http:
-          path: fail
+          path: recipients
           method: get
-          cors: true
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type
+
+  allocate:
+    handler: handler.allocate
+    events:
+      - http:
+          path: allocate
+          method: post
+          cors:
+            origin: '*'
+            headers:
+              - Content-Type

@@ -1,37 +1,704 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>CloudVerse App</title>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Real Time Organ Donation Match and Allocation System</title>
+ <style>
+ *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+ :root {
+ --bg-primary: #ffffff;
+ --bg-secondary: #f5f5f3;
+ --bg-tertiary: #eeece6;
+ --bg-success: #eaf3de;
+ --bg-info: #e6f1fb;
+ --text-primary: #1a1a18;
+ --text-secondary: #5f5e5a;
+ --text-tertiary: #888780;
+ --text-success: #27500a;
+ --text-info: #0c447c;
+ --border: rgba(0,0,0,0.12);
+ --border-md: rgba(0,0,0,0.22);
+ --radius-md: 8px;
+ --radius-lg: 12px;
+ --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+ --font-mono: "SF Mono", "Fira Code", monospace;
+ }
+
+ @media (prefers-color-scheme: dark) {
+ :root {
+ --bg-primary: #1c1c1a;
+ --bg-secondary: #252523;
+ --bg-tertiary: #2e2e2b;
+ --bg-success: #173404;
+ --bg-info: #042c53;
+ --text-primary: #f0ede6;
+ --text-secondary: #b4b2a9;
+ --text-tertiary: #888780;
+ --text-success: #c0dd97;
+ --text-info: #b5d4f4;
+ --border: rgba(255,255,255,0.1);
+ --border-md: rgba(255,255,255,0.2);
+ }
+ }
+
+ body {
+ font-family: var(--font);
+ background: var(--bg-tertiary);
+ color: var(--text-primary);
+ min-height: 100vh;
+ display: flex;
+ align-items: flex-start;
+ justify-content: center;
+ padding: 2.5rem 1rem 4rem;
+ }
+
+ .container { width: 100%; max-width: 520px; }
+
+ .header { text-align: center; margin-bottom: 2rem; }
+ .logo {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 44px; height: 44px;
+ background: var(--text-primary);
+ border-radius: var(--radius-md);
+ margin-bottom: 12px;
+ }
+ .logo svg { width: 22px; height: 22px; fill: var(--bg-primary); }
+ .header h1 { font-size: 20px; font-weight: 500; }
+ .header p { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+ .role-toggle {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 6px;
+ margin-bottom: 1.5rem;
+ background: var(--bg-primary);
+ border: 0.5px solid var(--border);
+ border-radius: var(--radius-lg);
+ padding: 6px;
+ }
+ .role-btn {
+ padding: 10px;
+ border: none;
+ border-radius: var(--radius-md);
+ font-size: 14px;
+ font-family: var(--font);
+ cursor: pointer;
+ color: var(--text-secondary);
+ background: transparent;
+ transition: background 0.15s, color 0.15s;
+ }
+ .role-btn.active {
+ background: var(--text-primary);
+ color: var(--bg-primary);
+ font-weight: 500;
+ }
+
+ .card {
+ background: var(--bg-primary);
+ border: 0.5px solid var(--border);
+ border-radius: var(--radius-lg);
+ padding: 1.5rem;
+ }
+ .card-title { font-size: 15px; font-weight: 500; margin-bottom: 1.25rem; }
+
+ .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+ @media (max-width: 440px) { .form-row { grid-template-columns: 1fr; } }
+ .form-group { margin-bottom: 14px; }
+
+ label.field-label {
+ display: block;
+ font-size: 12px;
+ font-weight: 500;
+ color: var(--text-secondary);
+ text-transform: uppercase;
+ letter-spacing: 0.05em;
+ margin-bottom: 5px;
+ }
+ input[type="text"],
+ input[type="number"],
+ input[type="tel"],
+ select {
+ width: 100%;
+ padding: 9px 11px;
+ border: 0.5px solid var(--border-md);
+ border-radius: var(--radius-md);
+ font-size: 14px;
+ background: var(--bg-primary);
+ color: var(--text-primary);
+ font-family: var(--font);
+ outline: none;
+ transition: border-color 0.15s;
+ -webkit-appearance: none;
+ appearance: none;
+ }
+ input:focus, select:focus { border-color: var(--text-secondary); }
+
+ .organ-grid {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 7px;
+ }
+ .organ-chip {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ font-size: 13px;
+ padding: 7px 10px;
+ border: 0.5px solid var(--border);
+ border-radius: var(--radius-md);
+ cursor: pointer;
+ user-select: none;
+ background: var(--bg-secondary);
+ transition: border-color 0.12s, background 0.12s;
+ }
+ .organ-chip input { display: none; }
+ .organ-chip.checked {
+ border-color: var(--text-primary);
+ background: var(--bg-primary);
+ font-weight: 500;
+ }
+
+ .consent-label {
+ display: flex;
+ align-items: flex-start;
+ gap: 9px;
+ font-size: 13px;
+ color: var(--text-secondary);
+ cursor: pointer;
+ line-height: 1.55;
+ margin-top: 14px;
+ margin-bottom: 0;
+ }
+ .consent-label input { margin-top: 2px; flex-shrink: 0; }
+
+ .btn-submit {
+ width: 100%;
+ padding: 11px;
+ border-radius: var(--radius-md);
+ border: none;
+ background: var(--text-primary);
+ color: var(--bg-primary);
+ font-size: 15px;
+ font-weight: 500;
+ font-family: var(--font);
+ cursor: pointer;
+ margin-top: 1.25rem;
+ transition: opacity 0.15s;
+ }
+ .btn-submit:hover { opacity: 0.85; }
+ .btn-submit:active { transform: scale(0.99); }
+ .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+ .spinner {
+ display: inline-block;
+ width: 14px; height: 14px;
+ border: 2px solid rgba(255,255,255,0.3);
+ border-top-color: #fff;
+ border-radius: 50%;
+ animation: spin 0.7s linear infinite;
+ vertical-align: middle;
+ margin-right: 7px;
+ }
+ @keyframes spin { to { transform: rotate(360deg); } }
+
+ .error-msg {
+ font-size: 13px;
+ color: #791f1f;
+ margin-top: 10px;
+ padding: 8px 12px;
+ background: #fcebeb;
+ border-radius: var(--radius-md);
+ display: none;
+ }
+
+ .info-box {
+ display: flex;
+ gap: 10px;
+ background: var(--bg-info);
+ border-radius: var(--radius-md);
+ padding: 10px 12px;
+ margin-top: 14px;
+ font-size: 13px;
+ color: var(--text-info);
+ line-height: 1.5;
+ }
+ .info-box svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; flex-shrink: 0; margin-top: 1px; }
+
+ .success-card { text-align: center; padding: 2.5rem 1.5rem; display: none; }
+ .success-icon {
+ width: 52px; height: 52px;
+ background: var(--bg-success);
+ border-radius: 50%;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ margin: 0 auto 1rem;
+ }
+ .success-icon svg { width: 24px; height: 24px; stroke: #3B6D11; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+ .success-title { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+ .success-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+ .id-pill {
+ display: inline-block;
+ font-size: 12px;
+ font-family: var(--font-mono);
+ background: var(--bg-secondary);
+ border: 0.5px solid var(--border);
+ border-radius: var(--radius-md);
+ padding: 5px 12px;
+ margin-top: 12px;
+ color: var(--text-secondary);
+ word-break: break-all;
+ }
+ .btn-reset {
+ margin-top: 1.25rem;
+ padding: 9px 20px;
+ border-radius: var(--radius-md);
+ border: 0.5px solid var(--border-md);
+ background: transparent;
+ color: var(--text-secondary);
+ font-size: 14px;
+ font-family: var(--font);
+ cursor: pointer;
+ }
+ .btn-reset:hover { background: var(--bg-secondary); }
+ </style>
 </head>
 <body>
+<div class="container">
 
-<h2>CloudVerse Demo</h2>
+ <div class="header">
+ <div class="logo">
+ <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+ <path d="M12 21C12 21 4 13.5 4 8.5C4 5.42 6.42 3 9.5 3C11 3 12 3.5 12 3.5C12 3.5 13 3 14.5 3C17.58 3 20 5.42 20 8.5C20 13.5 12 21 12 21Z"/>
+ </svg>
+ </div>
+ <h1>Real Time Organ Donation Match and Allocation System</h1>
+ </div>
 
-<button onclick="submitData()">Submit Data</button>
-<button onclick="getData()">Get Data</button>
+ <div class="role-toggle">
+ <button class="role-btn active" id="btn-donor" onclick="setRole('donor')">I want to donate</button>
+ <button class="role-btn" id="btn-recipient" onclick="setRole('recipient')">I need an organ</button>
+ </div>
 
-<pre id="output"></pre>
+ <!-- DONOR -->
+ <div id="donor-panel">
+ <div class="card" id="donor-form-card">
+ <div class="card-title">Donor registration</div>
 
+ <div class="form-row">
+ <div>
+ <label class="field-label">Full name</label>
+ <input type="text" id="d-name" placeholder="Your name" />
+ </div>
+ <div>
+ <label class="field-label">Phone</label>
+ <input type="tel" id="d-phone" placeholder="+91 XXXXX XXXXX" />
+ </div>
+ </div>
+
+ <div class="form-row">
+ <div>
+ <label class="field-label">Blood group</label>
+ <select id="d-blood">
+ <option value="">Select</option>
+ <option>O-</option><option>O+</option>
+ <option>A-</option><option>A+</option>
+ <option>B-</option><option>B+</option>
+ <option>AB-</option><option>AB+</option>
+ </select>
+ </div>
+ <div>
+ <label class="field-label">Donor type</label>
+ <select id="d-type">
+ <option value="deceased">Deceased</option>
+ <option value="living">Living</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="form-group">
+ <label class="field-label">Organs to donate</label>
+ <div class="organ-grid" id="donor-organs">
+ <label class="organ-chip" onclick="toggleChip(this)"><input type="checkbox" value="kidney">Kidney</label>
+ <label class="organ-chip" onclick="toggleChip(this)"><input type="checkbox" value="liver">Liver</label>
+ <label class="organ-chip" onclick="toggleChip(this)"><input type="checkbox" value="heart">Heart</label>
+ <label class="organ-chip" onclick="toggleChip(this)"><input type="checkbox" value="lung">Lung</label>
+ <label class="organ-chip" onclick="toggleChip(this)"><input type="checkbox" value="pancreas">Pancreas</label>
+ <label class="organ-chip" onclick="toggleChip(this)"><input type="checkbox" value="cornea">Cornea</label>
+ </div>
+ </div>
+
+ <label class="consent-label">
+ <input type="checkbox" id="d-consent" />
+ I give my informed consent for organ donation and understand this information will be used for medical matching purposes.
+ </label>
+
+ <div class="error-msg" id="donor-error"></div>
+ <button class="btn-submit" onclick="submitDonor()">Register as donor</button>
+ </div>
+
+ <div class="card success-card" id="donor-success">
+ <div class="success-icon">
+ <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+ </div>
+ <div class="success-title">Registration successful</div>
+ <div class="success-sub">Thank you for registering as a donor. Your details have been securely saved. Our team will reach out when a compatible match is found.</div>
+ <div class="id-pill" id="donor-id-display"></div>
+ <br>
+ <button class="btn-reset" onclick="resetDonor()">Register another donor</button>
+ </div>
+ </div>
+
+ <!-- RECIPIENT -->
+ <div id="recipient-panel" style="display:none;">
+ <div class="card" id="recipient-form-card">
+ <div class="card-title">Recipient registration</div>
+
+ <div class="form-row">
+ <div>
+ <label class="field-label">Full name</label>
+ <input type="text" id="r-name" placeholder="Your name" />
+ </div>
+ <div>
+ <label class="field-label">Phone</label>
+ <input type="tel" id="r-phone" placeholder="+91 XXXXX XXXXX" />
+ </div>
+ </div>
+
+ <div class="form-row">
+ <div>
+ <label class="field-label">Organ needed</label>
+ <select id="r-organ">
+ <option value="">Select</option>
+ <option value="kidney">Kidney</option>
+ <option value="liver">Liver</option>
+ <option value="heart">Heart</option>
+ <option value="lung">Lung</option>
+ <option value="pancreas">Pancreas</option>
+ <option value="cornea">Cornea</option>
+ </select>
+ </div>
+ <div>
+ <label class="field-label">Blood group</label>
+ <select id="r-blood">
+ <option value="">Select</option>
+ <option>O-</option><option>O+</option>
+ <option>A-</option><option>A+</option>
+ <option>B-</option><option>B+</option>
+ <option>AB-</option><option>AB+</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="form-row">
+ <div>
+ <label class="field-label">Urgency (1–10)</label>
+ <input type="number" id="r-urgency" min="1" max="10" placeholder="e.g. 8" />
+ </div>
+ <div>
+ <label class="field-label">Waiting time (days)</label>
+ <input type="number" id="r-waiting" min="0" placeholder="e.g. 45" />
+ </div>
+ </div>
+
+ <div class="form-row">
+ <div>
+ <label class="field-label">Survival score (0–100)</label>
+ <input type="number" id="r-survival" min="0" max="100" placeholder="e.g. 75" />
+ </div>
+ <div>
+ <label class="field-label">Location</label>
+ <select id="r-distance">
+ <option value="same">Same city</option>
+ <option value="near">Nearby region</option>
+ <option value="far">Far</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="error-msg" id="recipient-error"></div>
+ <button class="btn-submit" id="btn-find-match" onclick="submitRecipient()">Find a match</button>
+
+ <div class="info-box">
+ <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+ Clicking "Find a match" registers your details and triggers our matching algorithm. You will be contacted if a compatible donor is found.
+ </div>
+ </div>
+
+ <div class="card success-card" id="recipient-success">
+ <div class="success-icon">
+ <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+ </div>
+ <div class="success-title">Match search started</div>
+ <div class="success-sub">Your registration is complete. Our system is now searching for a compatible donor. We will contact you as soon as a match is identified.</div>
+ <div class="id-pill" id="recipient-id-display"></div>
+ <div id="notification-status" style="margin-top:10px; font-size:14px;"></div>
+ <br>
+ <button class="btn-reset" onclick="resetRecipient()">Register another recipient</button>
+ </div>
+ <div class="card" style="margin-top:20px;">
+ <div class="card-title">Live Allocation Dashboard</div>
+ <div style="display:flex; gap:10px; margin-bottom:12px;">
+ <div style="font-size:13px;color:var(--text-secondary)">
+ Recipients: <strong id="live-total">0</strong>
+ </div>
+ <div style="font-size:13px;color:var(--text-secondary)">
+ Allocated: <strong id="live-allocated">0</strong>
+ </div>
+ </div>
+ <div id="live-feed">
+ <div class="empty">Waiting for live updates...</div>
+ </div>
+ </div>
+ </div>
+
+</div>
 <script>
-const API = "https://6y0g9601vk.execute-api.ap-south-1.amazonaws.com/dev";
+ const API = "https://juecpok79j.execute-api.ap-south-1.amazonaws.com/dev";
 
-async function submitData() {
-  const res = await fetch(API + "/submit", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: "demo", value: Math.random() })
-  });
+ function setRole(role) {
+ document.getElementById("donor-panel").style.display = role === "donor" ? "block" : "none";
+ document.getElementById("recipient-panel").style.display = role === "recipient" ? "block" : "none";
+ document.getElementById("btn-donor").classList.toggle("active", role === "donor");
+ document.getElementById("btn-recipient").classList.toggle("active", role === "recipient");
+ }
 
-  const data = await res.json();
-  document.getElementById("output").innerText = JSON.stringify(data, null, 2);
-}
+ function toggleChip(el) {
+ const cb = el.querySelector("input");
+ cb.checked = !cb.checked;
+ el.classList.toggle("checked", cb.checked);
+ }
 
-async function getData() {
-  const res = await fetch(API + "/getAll");
-  const data = await res.json();
-  document.getElementById("output").innerText = JSON.stringify(data, null, 2);
-}
+ function showError(id, msg) {
+ const el = document.getElementById(id);
+ el.textContent = msg;
+ el.style.display = "block";
+ }
+
+ function hideError(id) {
+ document.getElementById(id).style.display = "none";
+ }
+
+ async function submitDonor() {
+ hideError("donor-error");
+ const name = document.getElementById("d-name").value.trim();
+ const phone = document.getElementById("d-phone").value.trim();
+ const bloodGroup = document.getElementById("d-blood").value;
+ const donorType = document.getElementById("d-type").value;
+ const organs = [...document.querySelectorAll("#donor-organs input:checked")]
+ .map(c => c.value);
+
+ const consent = document.getElementById("d-consent").checked;
+
+ if (!name) return showError("donor-error", "Please enter your name.");
+ if (!bloodGroup) return showError("donor-error", "Please select blood group.");
+ if (!organs.length) return showError("donor-error", "Select organs.");
+ if (!consent) return showError("donor-error", "Consent required.");
+
+ const btn = document.querySelector("#donor-panel .btn-submit");
+
+ btn.innerHTML = '<span class="spinner"></span>Registering...';
+ btn.disabled = true;
+
+ try {
+ // STEP 1 REGISTER DONOR
+ const res = await fetch(API + "/donor", {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({
+ donorType,
+ consent,
+ organs,
+ bloodGroup,
+ name,
+ phone
+ })
+ });
+
+ const data = await res.json();
+
+ const donorId = data.donorId;
+
+ // STEP 2 TRIGGER ALLOCATION
+ const allocationRes = await triggerAllocation(donorId);
+
+ // STEP 3 SHOW SUCCESS
+ document.getElementById("donor-id-display").textContent =
+ "Donor ID: " + donorId;
+
+ document.getElementById("donor-form-card").style.display = "none";
+ document.getElementById("donor-success").style.display = "block";
+
+ // OPTIONAL ALLOCATION MESSAGE
+ if (allocationRes.length > 0) {
+ alert("✅ Organ allocated successfully!");
+ }
+
+ } catch (e) {
+ console.error(e);
+
+ showError("donor-error", "Something went wrong.");
+
+ btn.innerHTML = "Register as donor";
+ btn.disabled = false;
+ }
+ }
+
+ async function submitRecipient() {
+ let lastDonorId = "";
+ hideError("recipient-error");
+ const name = document.getElementById("r-name").value.trim();
+ const phone = document.getElementById("r-phone").value.trim();
+ const organ = document.getElementById("r-organ").value;
+ const bloodGroup = document.getElementById("r-blood").value;
+ const urgency = Number(document.getElementById("r-urgency").value);
+ const waitingTime = Number(document.getElementById("r-waiting").value);
+ const survivalScore = Number(document.getElementById("r-survival").value);
+ const distance = document.getElementById("r-distance").value;
+
+ if (!name) return showError("recipient-error", "Please enter your name.");
+ if (!organ) return showError("recipient-error", "Please select the organ needed.");
+ if (!bloodGroup) return showError("recipient-error", "Please select a blood group.");
+ if (!urgency) return showError("recipient-error", "Please enter an urgency score.");
+
+ const btn = document.getElementById("btn-find-match");
+ btn.innerHTML = '<span class="spinner"></span>Searching for a match...';
+ btn.disabled = true;
+
+ try {
+ const res = await fetch(API + "/recipient", {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ organ, bloodGroup, urgency, waitingTime, survivalScore, distance, name, phone })
+ });
+ const data = await res.json();
+ document.getElementById("recipient-id-display").textContent = "Recipient ID: " + (data.recipientId || "—");
+ document.getElementById("recipient-form-card").style.display = "none";
+ document.getElementById("recipient-success").style.display = "block";
+ const allocationResult = await triggerAllocation();
+ const notifBox = document.getElementById("notification-status");
+
+ if (allocationResult.length > 0) {
+ notifBox.innerHTML =
+ "🟢 Match Found!<br>" +
+ "Recipient: " + allocationResult[0].recipientId + "<br>" +
+ "Organ: " + allocationResult[0].organ + "<br>" +
+ (allocationResult[0].notificationSent
+ ? "📩 Notification sent via SNS"
+ : "⚠️ Notification failed");
+ } else {
+ notifBox.innerHTML = "⏳ No match yet";
+ }
+ } catch (e) {
+ showError("recipient-error", "Something went wrong. Please try again.");
+ btn.innerHTML = "Find a match";
+ btn.disabled = false;
+ }
+ }
+
+ function resetDonor() {
+ document.getElementById("donor-form-card").style.display = "block";
+ document.getElementById("donor-success").style.display = "none";
+ document.getElementById("d-name").value = "";
+ document.getElementById("d-phone").value = "";
+ document.getElementById("d-blood").value = "";
+ document.querySelectorAll("#donor-organs input").forEach(c => {
+ c.checked = false;
+ c.parentElement.classList.remove("checked");
+ });
+ document.getElementById("d-consent").checked = false;
+ const btn = document.querySelector("#donor-panel .btn-submit");
+ btn.innerHTML = "Register as donor";
+ btn.disabled = false;
+ }
+
+ function resetRecipient() {
+ document.getElementById("recipient-form-card").style.display = "block";
+ document.getElementById("recipient-success").style.display = "none";
+ ["r-name","r-phone","r-urgency","r-waiting","r-survival"].forEach(id => document.getElementById(id).value = "");
+ document.getElementById("r-organ").value = "";
+ document.getElementById("r-blood").value = "";
+ const btn = document.getElementById("btn-find-match");
+ btn.innerHTML = "Find a match";
+ btn.disabled = false;
+ }
+
+ async function triggerAllocation(donorId) {
+ const res = await fetch(API + "/allocate", {
+ method: "POST",
+ headers: {
+ "Content-Type": "application/json"
+ },
+ body: JSON.stringify({ donorId })
+ });
+
+ return await res.json();
+ }
+ let liveInterval = null;
+ let lastAllocatedIds = [];
+
+ function startLive() {
+ if (liveInterval) return;
+
+ fetchLive();
+ liveInterval = setInterval(fetchLive, 3000);
+ }
+
+ function fetchLive() {
+ fetch(API + "/recipients")
+ .then(res => res.json())
+ .then(data => updateLiveUI(data))
+ .catch(err => console.error("Live error:", err));
+ }
+
+ function updateLiveUI(data) {
+ const feed = document.getElementById("live-feed");
+
+ if (!data || !data.length) {
+ feed.innerHTML = '<div class="empty">No data yet.</div>';
+ return;
+ }
+
+ document.getElementById("live-total").textContent = data.length;
+
+ const allocated = data.filter(r => r.status === "allocated");
+
+ document.getElementById("live-allocated").textContent =
+ allocated.length;
+
+ feed.innerHTML = data.map(r => {
+ const isNew =
+ r.status === "allocated" &&
+ !lastAllocatedIds.includes(r.recipientId);
+
+ return `
+ <div style="
+ padding:10px;
+ border-bottom:1px solid var(--border);
+ ${isNew ? "background:#eaf3de;" : ""}
+ ">
+ <div style="font-weight:500">
+ ${r.organ.toUpperCase()} (${r.bloodGroup})
+ </div>
+
+ <div style="font-size:12px;color:var(--text-secondary)">
+ ID: ${r.recipientId} • Urgency ${r.urgency}
+ </div>
+
+ <div style="font-size:12px;margin-top:3px;">
+ Status: <strong>${r.status}</strong>
+ </div>
+ </div>
+ `;
+ }).join("");
+
+ lastAllocatedIds = allocated.map(r => r.recipientId);
+ }
+ startLive();
 </script>
-
 </body>
 </html>
